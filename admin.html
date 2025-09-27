@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCCS Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin_style.css">
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="top-bar-title">MCCS Dashboard</div>
+        <div class="top-bar-nav">
+            <a href="#" onclick="showPage('home')" class="active">Home</a>
+            <a href="#" onclick="showPage('logs')">Logs</a>
+            <a href="#" onclick="showPage('settings')">Settings</a>
+        </div>
+    </div>
+
+    <div class="page-container">
+        <div id="home-page" class="page-content active">
+            <div class="metro-map-container">
+                <div id="line-1" class="metro-line"></div>
+                <div id="line-2" class="metro-line"></div>
+            </div>
+        </div>
+
+        <div id="logs-page" class="page-content">
+            <h2>System Logs</h2>
+            <p>This page would contain system event logs.</p>
+        </div>
+
+        <div id="settings-page" class="page-content">
+            <h2>System Settings</h2>
+            <p>This page would contain configuration options.</p>
+        </div>
+    </div>
+
+    <div id="station-dialog" class="dialog-box"></div>
+    <div id="train-dialog" class="dialog-box"></div>
+
+    <script>
+        // --- Data Simulation ---
+        let stations = [
+            { id: 'HAL', name: 'Halasuru', line: 1, top: '10%', passengers: 0, buses: ['500C'], wheelchairs: 2 },
+            { id: 'TRI', name: 'Trinity', line: 1, top: '25%', passengers: 1, buses: [], wheelchairs: 1 },
+            { id: 'MGR', name: 'MG Road', line: 1, top: '40%', passengers: 2, buses: ['201R'], wheelchairs: 3 },
+            { id: 'CBP', name: 'Cubbon Park', line: 1, top: '55%', passengers: 3, buses: [], wheelchairs: 0 },
+            { id: 'KMP', name: 'Kempegowda', line: 1, top: '70%', passengers: 1, buses: ['KBS-1K'], wheelchairs: 5 },
+            { id: 'KSR', name: 'KSR City', line: 1, top: '85%', passengers: 0, buses: [], wheelchairs: 2 }
+        ];
+
+        let trains = [
+            { id: 'TRN-101', coaches: 6, line: 1, direction: 'down' },
+            { id: 'TRN-102', coaches: 8, line: 1, direction: 'down' },
+            { id: 'TRN-201', coaches: 6, line: 2, direction: 'up' },
+            { id: 'TRN-202', coaches: 6, line: 2, direction: 'up' },
+        ];
+
+        // --- Core Functions ---
+        function renderMetroMap() {
+            const line1 = document.getElementById('line-1');
+            const line2 = document.getElementById('line-2');
+            line1.innerHTML = ''; // Clear previous elements
+            line2.innerHTML = '';
+
+            // Render Stations
+            stations.forEach(station => {
+                const stationDiv = document.createElement('div');
+                stationDiv.className = 'station-circle';
+                stationDiv.style.top = station.top;
+
+                // Set color based on passenger count
+                if (station.passengers > 2) {
+                    stationDiv.classList.add('status-red');
+                } else if (station.passengers > 0) {
+                    stationDiv.classList.add('status-yellow');
+                } else {
+                    stationDiv.classList.add('status-green');
+                }
+
+                // Add hover events
+                stationDiv.addEventListener('mouseover', e => showStationDialog(e, station));
+                stationDiv.addEventListener('mouseout', hideDialogs);
+
+                if (station.line === 1) {
+                    line1.appendChild(stationDiv);
+                } else {
+                    line2.appendChild(stationDiv);
+                }
+            });
+
+            // Render Trains
+            trains.forEach(train => {
+                const trainDiv = document.createElement('div');
+                trainDiv.className = `train-marker train-${train.direction}`;
+
+                trainDiv.addEventListener('mouseover', e => showTrainDialog(e, train));
+                trainDiv.addEventListener('mouseout', hideDialogs);
+                
+                if (train.line === 1) {
+                    line1.appendChild(trainDiv);
+                } else {
+                    line2.appendChild(trainDiv);
+                }
+            });
+        }
+
+        // --- Dialog Box Functions ---
+        const stationDialog = document.getElementById('station-dialog');
+        const trainDialog = document.getElementById('train-dialog');
+
+        function showStationDialog(event, station) {
+            stationDialog.innerHTML = `
+                <h4>${station.name}</h4>
+                <p><strong>Passengers:</strong> ${station.passengers}</p>
+                <p><strong>Buses:</strong> ${station.buses.length > 0 ? station.buses.join(', ') : 'None'}</p>
+                <p><strong>Wheelchairs:</strong> ${station.wheelchairs}</p>
+            `;
+            positionDialog(event, stationDialog);
+            stationDialog.style.display = 'block';
+        }
+        
+        function showTrainDialog(event, train) {
+            trainDialog.innerHTML = `
+                <h4>Train ${train.id}</h4>
+                <p><strong>Coaches:</strong> ${train.coaches}</p>
+                <p><strong>Direction:</strong> ${train.direction.toUpperCase()}</p>
+            `;
+            positionDialog(event, trainDialog);
+            trainDialog.style.display = 'block';
+        }
+
+        function hideDialogs() {
+            stationDialog.style.display = 'none';
+            trainDialog.style.display = 'none';
+        }
+
+        function positionDialog(event, dialog) {
+            dialog.style.left = (event.clientX + 20) + 'px';
+            dialog.style.top = (event.clientY - 20) + 'px';
+        }
+
+        // --- Page Navigation ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId + '-page').classList.add('active');
+            
+            document.querySelectorAll('.top-bar-nav a').forEach(a => a.classList.remove('active'));
+            document.querySelector(`.top-bar-nav a[onclick="showPage('${pageId}')"]`).classList.add('active');
+        }
+
+        // --- Initialization and Simulation ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMetroMap();
+
+            // Simulate passenger count changes
+            setInterval(() => {
+                const randomStationIndex = Math.floor(Math.random() * stations.length);
+                const change = Math.random() > 0.5 ? 1 : -1;
+                stations[randomStationIndex].passengers += change;
+                if (stations[randomStationIndex].passengers < 0) {
+                    stations[randomStationIndex].passengers = 0;
+                }
+                renderMetroMap();
+            }, 3000); // Update every 3 seconds
+        });
+    </script>
+</body>
+</html>
