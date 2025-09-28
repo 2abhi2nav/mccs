@@ -5,122 +5,191 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-# --- Configuration and Data Store ---
-STATIONS_LIST = ["Halasuru", "Trinity", "MG Road", "Cubbon Park", "Kempegowda", "KSR City", "Magadi Road"]
-STATIONS_DATA = {
-    "Halasuru":     {"passenger_count": 0, "capacity": 2},
-    "Trinity":      {"passenger_count": 0, "capacity": 2},
-    "MG Road":      {"passenger_count": 0, "capacity": 2},
-    "Cubbon Park":  {"passenger_count": 0, "capacity": 2},
-    "Kempegowda":   {"passenger_count": 0, "capacity": 2},
-    "KSR City":     {"passenger_count": 0, "capacity": 2},
-    "Magadi Road":  {"passenger_count": 0, "capacity": 2},
-}
+# --- Centralized System State ---
+def get_initial_state():
+    station_names = ['Halasuru', 'Trinity', 'MG Road', 'Cubbon Park', 'Kempegowda', 'KSR City']
+    staff_list = [
+        {'id': 'S01', 'name': 'Anjali', 'station': 'MG Road', 'duty': 'Security', 'isAssigned': False}, {'id': 'S02', 'name': 'Bipin', 'station': 'MG Road', 'duty': 'Wheelchair', 'isAssigned': False},
+        {'id': 'S03', 'name': 'Chirag', 'station': 'Kempegowda', 'duty': 'Wheelchair', 'isAssigned': False}, {'id': 'S04', 'name': 'Divya', 'station': 'Halasuru', 'duty': 'Customer Assistance', 'isAssigned': False},
+        {'id': 'S05', 'name': 'Eshwar', 'station': 'Trinity', 'duty': 'Security', 'isAssigned': False}, {'id': 'S06', 'name': 'Farah', 'station': 'KSR City', 'duty': 'Wheelchair', 'isAssigned': False},
+        {'id': 'S07', 'name': 'Girish', 'station': 'Cubbon Park', 'duty': 'Wheelchair', 'isAssigned': False}, {'id': 'S08', 'name': 'Hema', 'station': 'Kempegowda', 'duty': 'Customer Assistance', 'isAssigned': False},
+        {'id': 'S09', 'name': 'Imran', 'station': 'MG Road', 'duty': 'Wheelchair', 'isAssigned': False}, {'id': 'S10', 'name': 'Jyoti', 'station': 'Trinity', 'duty': 'Wheelchair', 'isAssigned': False},
+        {'id': 'S11', 'name': 'Karan', 'station': 'Halasuru', 'duty': 'Security', 'isAssigned': False}, {'id': 'S12', 'name': 'Lata', 'station': 'KSR City', 'duty': 'Wheelchair', 'isAssigned': False},
+        {'id': 'S13', 'name': 'Manish', 'station': 'Kempegowda', 'duty': 'Wheelchair', 'isAssigned': False}, {'id': 'S14', 'name': 'Nisha', 'station': 'MG Road', 'duty': 'Customer Assistance', 'isAssigned': False},
+        {'id': 'S15', 'name': 'Omar', 'station': 'Trinity', 'duty': 'Wheelchair', 'isAssigned': False}, {'id': 'S16', 'name': 'Priya', 'station': 'Cubbon Park', 'duty': 'Wheelchair', 'isAssigned': False},
+        {'id': 'S17', 'name': 'Rahul', 'station': 'Halasuru', 'duty': 'Wheelchair', 'isAssigned': False}, {'id': 'S18', 'name': 'Sunita', 'station': 'KSR City', 'duty': 'Security', 'isAssigned': False},
+        {'id': 'S19', 'name': 'Tarun', 'station': 'Kempegowda', 'duty': 'Wheelchair', 'isAssigned': False}, {'id': 'S20', 'name': 'Usha', 'station': 'MG Road', 'duty': 'Wheelchair', 'isAssigned': False},
+        {'id': 'S21', 'name': 'Vikram', 'station': 'Trinity', 'duty': 'Customer Assistance', 'isAssigned': False}, {'id': 'S22', 'name': 'Waseem', 'station': 'Cubbon Park', 'duty': 'Wheelchair', 'isAssigned': False},
+        {'id': 'S23', 'name': 'Yasmin', 'station': 'KSR City', 'duty': 'Security', 'isAssigned': False}
+    ]
 
-# NEW: Data structure for managing wheelchair availability
-def initialize_wheelchairs():
-    """Generates the fleet of wheelchairs from A1 to C9."""
-    fleet = {}
-    for prefix in ['A', 'B', 'C']:
-        for i in range(1, 10):
-            wheelchair_id = f"{prefix}{i}"
-            fleet[wheelchair_id] = {"available": True}
-    return fleet
+    def generate_wheelchairs(staff_list):
+        fleet = []
+        staff_wheelchair_duty = [s for s in staff_list if s['duty'] == 'Wheelchair']
+        staff_idx = 0
+        for prefix in ['A', 'B', 'C']:
+            for i in range(1, 10):
+                is_available = random.random() > 0.3
+                staff_id = None
+                if not is_available:
+                    staff_member = staff_wheelchair_duty[staff_idx % len(staff_wheelchair_duty)]
+                    staff_id = staff_member['id']
+                    staff_member['isAssigned'] = True # Mark staff as assigned from the start
+                    staff_idx += 1
+                fleet.append({
+                    'id': f'{prefix}{i}', 'station': random.choice(station_names),
+                    'isAvailable': is_available, 'staffId': staff_id
+                })
+        return fleet
 
-WHEELCHAIRS = initialize_wheelchairs()
+    return {
+        "settings": { "reallocation_on": True, "emergency_threshold": 30, "api_endpoint": "http://127.0.0.1:5000" },
+        "stations": {
+            'Halasuru':    {'id': 'HAL', 'passengers': 0, 'capacity': 2, 'buses': [], 'wheelchairs_present': 0},
+            'Trinity':     {'id': 'TRI', 'passengers': 0, 'capacity': 2, 'buses': [], 'wheelchairs_present': 0},
+            'MG Road':     {'id': 'MGR', 'passengers': 0, 'capacity': 2, 'buses': [], 'wheelchairs_present': 0},
+            'Cubbon Park': {'id': 'CBP', 'passengers': 0, 'capacity': 2, 'buses': [], 'wheelchairs_present': 0},
+            'Kempegowda':  {'id': 'KMP', 'passengers': 0, 'capacity': 2, 'buses': [], 'wheelchairs_present': 0},
+            'KSR City':    {'id': 'KSR', 'passengers': 0, 'capacity': 2, 'buses': [], 'wheelchairs_present': 0},
+        },
+        "buses": [
+            {'id': '500C', 'onMetroDuty': False, 'capacity': 40, 'passengers': 0, 'wheelchair': True, 'type': 'AC', 'location': 'Depot'},
+            {'id': '201R', 'onMetroDuty': False, 'capacity': 35, 'passengers': 0, 'wheelchair': False, 'type': 'Non-AC', 'location': 'Depot'},
+            {'id': 'KBS-1K', 'onMetroDuty': False, 'capacity': 40, 'passengers': 0, 'wheelchair': True, 'type': 'AC', 'location': 'Depot'},
+            {'id': 'V-500D', 'onMetroDuty': False, 'capacity': 40, 'passengers': 0, 'wheelchair': True, 'type': 'AC', 'location': 'City Market'},
+            {'id': '315E', 'onMetroDuty': False, 'capacity': 35, 'passengers': 0, 'wheelchair': False, 'type': 'Non-AC', 'location': 'Marathahalli'},
+        ],
+        "trains": [
+            {'id': 'TRN-101', 'location': 'At Halasuru', 'coaches': 6, 'direction': 'right'}, {'id': 'TRN-102', 'location': 'Between TRI & MGR', 'coaches': 8, 'direction': 'right'},
+            {'id': 'TRN-103', 'location': 'At Cubbon Park', 'coaches': 6, 'direction': 'right'}, {'id': 'TRN-104', 'location': 'At Kempegowda', 'coaches': 8, 'direction': 'right'},
+            {'id': 'TRN-201', 'location': 'At KSR City', 'coaches': 6, 'direction': 'left'}, {'id': 'TRN-202', 'location': 'Between KMP & CBP', 'coaches': 6, 'direction': 'left'},
+            {'id': 'TRN-203', 'location': 'At Trinity', 'coaches': 8, 'direction': 'left'}, {'id': 'TRN-204', 'location': 'At MG Road', 'coaches': 6, 'direction': 'left'}
+        ],
+        "staff": staff_list, "wheelchairs": generate_wheelchairs(staff_list),
+        "ticket_logs": [
+            {'original_station': 'MG Road', 'allotted_station': 'Cubbon Park', 'emergency': {'isEmergency': False, 'time': None}, 'bus': '500C', 'wheelchair': None},
+            {'original_station': 'Trinity', 'allotted_station': 'Trinity', 'emergency': {'isEmergency': False, 'time': None}, 'bus': None, 'wheelchair': {'wheelchair_id': 'A1', 'coach': 'E'}},
+            {'original_station': 'Kempegowda', 'allotted_station': 'Kempegowda', 'emergency': {'isEmergency': True, 'time': '25'}, 'bus': None, 'wheelchair': None},
+        ],
+        "notifications": [
+            {'type': 'warning', 'message': 'Buses stuck near Halasuru gate due to heavy traffic.', 'time': '5 min ago'},
+            {'type': 'info', 'message': 'Train TRN-102 running 5 minutes behind schedule.', 'time': '8 min ago'}
+        ]
+    }
 
-# --- API Endpoints ---
+STATE = get_initial_state()
+STATIONS_LIST = list(STATE["stations"].keys())
 
+# --- Admin Endpoints (unchanged) ---
+@app.route('/admin/status', methods=['GET'])
+def get_admin_status():
+    for station_name in STATE['stations']: STATE['stations'][station_name]['wheelchairs_present'] = sum(1 for w in STATE['wheelchairs'] if w['station'] == station_name)
+    return jsonify(STATE)
+
+@app.route('/admin/update_settings', methods=['POST'])
+def update_settings():
+    new_settings = request.json
+    for key, value in new_settings.items():
+        if key in STATE['settings']:
+            if isinstance(STATE['settings'][key], bool): STATE['settings'][key] = bool(value)
+            elif isinstance(STATE['settings'][key], int): STATE['settings'][key] = int(value)
+            else: STATE['settings'][key] = value
+        if key.startswith('capacity_'):
+            station_name = key.replace('capacity_', '')
+            if station_name in STATE['stations']: STATE['stations'][station_name]['capacity'] = int(value)
+    return jsonify({"status": "success", "settings": STATE['settings']})
+
+# --- Passenger Endpoints ---
 @app.route('/check_station', methods=['POST'])
 def check_station():
-    data = request.json
-    station_name = data.get('destination_station')
-    station = STATIONS_DATA.get(station_name, {})
-    is_full = station.get("passenger_count", 0) >= station.get("capacity", 2)
+    station_name = request.json.get('destination_station')
+    station = STATE['stations'].get(station_name)
+    if not station: return jsonify({"error": "Invalid station"}), 400
+    is_full = station["passengers"] >= station["capacity"]
     return jsonify({"is_full": is_full})
 
 @app.route('/request_travel', methods=['POST'])
 def request_travel():
-    # ... (this function remains unchanged from the previous version) ...
     data = request.json
     destination = data.get('destination_station')
     is_emergency = data.get('is_emergency', False)
-    
-    if is_emergency:
-        return jsonify({
-            "decision": "PROCEED", "allotted_station": destination,
-            "message": "Emergency confirmed. Proceed to destination."
-        })
+    if is_emergency or not STATE['settings']['reallocation_on']: return jsonify({"decision": "PROCEED", "allotted_station": destination})
+    if STATE['stations'][destination]['passengers'] < STATE['stations'][destination]['capacity']: return jsonify({"decision": "PROCEED", "allotted_station": destination})
+    min_fill = min(s['passengers'] for s in STATE['stations'].values())
+    start_index = STATIONS_LIST.index(destination)
+    for dist in range(1, len(STATIONS_LIST)):
+        for direction in [-1, 1]:
+            idx = start_index + (dist * direction)
+            if 0 <= idx < len(STATIONS_LIST):
+                neighbor = STATIONS_LIST[idx]
+                if STATE['stations'][neighbor]['passengers'] == min_fill:
+                    bus_to_dispatch = next((b for b in STATE['buses'] if not b['onMetroDuty']), None)
+                    if bus_to_dispatch:
+                        bus_to_dispatch['onMetroDuty'] = True
+                        bus_to_dispatch['location'] = f"En route to {neighbor}"
+                        if bus_to_dispatch['id'] not in STATE['stations'][neighbor]['buses']:
+                           STATE['stations'][neighbor]['buses'].append(bus_to_dispatch['id'])
+                    return jsonify({"decision": "REALLOCATE", "original_destination": destination, "allotted_station": neighbor})
+    return jsonify({"decision": "PROCEED", "allotted_station": destination})
 
-    allotted_station = destination
-    min_fill_level = min(d["passenger_count"] for d in STATIONS_DATA.values())
+# MODIFIED: Logic is now robust and checks for both wheelchair and staff at the same station.
+@app.route('/request_wheelchair', methods=['POST'])
+def request_wheelchair():
+    station = request.json.get('station')
+    if not station:
+        return jsonify({"error": "Station not specified for wheelchair request."}), 400
+
+    # Step 1: Find a vacant wheelchair at the specified station
+    available_wheelchair = next((w for w in STATE['wheelchairs'] if w['isAvailable'] and w['station'] == station), None)
     
-    try:
-        start_index = STATIONS_LIST.index(destination)
-        found_station = False
-        for dist in range(1, len(STATIONS_LIST)):
-            for direction in [-1, 1]:
-                check_index = start_index + (dist * direction)
-                if 0 <= check_index < len(STATIONS_LIST):
-                    neighbor = STATIONS_LIST[check_index]
-                    if STATIONS_DATA[neighbor]["passenger_count"] == min_fill_level:
-                        allotted_station = neighbor
-                        found_station = True
-                        break
-            if found_station:
-                break
-        if not found_station:
-            allotted_station = destination
-    except ValueError:
-        allotted_station = destination
-            
-    is_reallocated = (allotted_station != destination)
+    if not available_wheelchair:
+        return jsonify({"error": f"No wheelchairs currently available at {station}."}), 404
+
+    # Step 2: Find an unassigned staff member on wheelchair duty at the same station
+    available_staff = next((s for s in STATE['staff'] if s['station'] == station and s['duty'] == 'Wheelchair' and not s['isAssigned']), None)
+
+    if not available_staff:
+        return jsonify({"error": f"No staff available to assist with a wheelchair at {station}."}), 404
+        
+    # Step 3: Allot both if found
+    available_wheelchair['isAvailable'] = False
+    available_wheelchair['staffId'] = available_staff['id']
+    available_staff['isAssigned'] = True
+    
     return jsonify({
-        "decision": "REALLOCATE" if is_reallocated else "PROCEED",
-        "original_destination": destination, "allotted_station": allotted_station,
-        "message": f"Reallocated to {allotted_station}." if is_reallocated else "Proceed to destination."
+        "wheelchair_id": available_wheelchair['id'],
+        "coach": random.choice(['A', 'B', 'C', 'D', 'E', 'F', 'G'])
     })
-
 
 @app.route('/confirm_travel', methods=['POST'])
 def confirm_travel():
-    data = request.json
-    station_to_update = data.get('allotted_station')
-    if station_to_update and station_to_update in STATIONS_DATA:
-        STATIONS_DATA[station_to_update]["passenger_count"] += 1
-        return jsonify({"status": "success", "message": f"Count for {station_to_update} updated."})
+    log_data = request.json
+    allotted_station = log_data.get('allotted_station')
+    
+    if allotted_station and allotted_station in STATE['stations']:
+        # This logic increments the passenger count
+        STATE['stations'][allotted_station]['passengers'] += 1
+        # This logic adds the new booking to the top of the logs
+        STATE['ticket_logs'].insert(0, log_data)
+        
+        # This logic adds a notification if the station is now full
+        station_data = STATE['stations'][allotted_station]
+        if station_data['passengers'] >= station_data['capacity']:
+            STATE['notifications'].insert(0, {
+                'type': 'critical',
+                'message': f"{allotted_station} is now at full capacity.",
+                'time': 'Just now'
+            })
+        
+        return jsonify({"status": "success"})
+    
     return jsonify({"status": "error", "message": "Invalid station provided for confirmation."}), 400
 
-# NEW: Endpoint to find and allot an available wheelchair
-@app.route('/request_wheelchair', methods=['POST'])
-def request_wheelchair():
-    # Find the first available wheelchair
-    for wheelchair_id, status in WHEELCHAIRS.items():
-        if status["available"]:
-            # Mark it as unavailable
-            WHEELCHAIRS[wheelchair_id]["available"] = False
-            
-            # Randomly select a coach from A to G
-            coach = random.choice(['A', 'B', 'C', 'D', 'E', 'F', 'G'])
-            
-            print(f"Allotted wheelchair {wheelchair_id} to coach {coach}.") # Server-side log
-            return jsonify({
-                "wheelchair_id": wheelchair_id,
-                "coach": coach
-            })
-            
-    # If the loop finishes, no wheelchairs are available
-    return jsonify({"error": "No wheelchairs are currently available."}), 404
-
-# MODIFIED: The reset endpoint now also makes all wheelchairs available again
 @app.route('/reset', methods=['POST'])
 def reset_simulation():
-    for station in STATIONS_DATA:
-        STATIONS_DATA[station]["passenger_count"] = 0
-    for wheelchair_id in WHEELCHAIRS:
-        WHEELCHAIRS[wheelchair_id]["available"] = True
-    print("Simulation reset: All station counts and wheelchair statuses have been reset.")
-    return jsonify({"status": "Simulation reset successfully"})
+    global STATE
+    STATE = get_initial_state()
+    return jsonify({"status": "success"})
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

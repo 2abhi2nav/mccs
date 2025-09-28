@@ -100,3 +100,71 @@ body, html {
 .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 1px; bottom: 1px; background-color: white; transition: .4s; border-radius: 50%; }
 input:checked + .slider { background-color: #0f62fe; }
 input:checked + .slider:before { transform: translateX(20px); }
+
+#congestion-graph .graph-line {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: draw-line 2s ease-out forwards;
+}
+
+@keyframes draw-line {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* --- Styles for Sortable Tables --- */
+.data-table th {
+    cursor: pointer;
+    position: relative;
+    user-select: none; /* Prevents text selection on click */
+}
+
+.data-table th::after {
+    content: '';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    opacity: 0.5;
+}
+
+.data-table th.sort-asc::after {
+    content: '▲';
+}
+
+.data-table th.sort-desc::after {
+    content: '▼';
+}
+
+.data-table th {
+    cursor: pointer;
+    position: relative;
+    user-select: none; /* Prevents text selection on click */
+}
+
+.data-table th::after {
+    content: '';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+}
+
+.data-table th:hover::after {
+    opacity: 1;
+}
+
+.data-table th.sort-asc::after {
+    content: '▲';
+    opacity: 1;
+}
+
+.data-table th.sort-desc::after {
+    content: '▼';
+    opacity: 1;
+}
