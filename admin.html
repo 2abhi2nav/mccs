@@ -11,182 +11,326 @@
 </head>
 <body>
 
-    <div class="top-bar">
-        <div class="top-bar-title">MCCS Dashboard</div>
-        <div class="top-bar-nav">
-            <a href="#" onclick="showPage('home')" class="active">Home</a>
-            <a href="#" onclick="showPage('logs')">Logs</a>
-            <a href="#" onclick="showPage('settings')">Settings</a>
+    <div id="login-container">
+        <div id="login-welcome">
+            <h1>Welcome to the <span>Metro Congestion Control System</span></h1>
+        </div>
+        <div id="login-form-container">
+            <div id="login-form">
+                <h2>Admin Login</h2>
+                <p>Please enter your credentials.</p>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" value="admin1">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" value="admin1">
+                </div>
+                <button id="login-btn">Login</button>
+                <p id="login-message"></p>
+            </div>
         </div>
     </div>
 
-    <div class="page-container">
-        <div id="home-page" class="page-content active">
-            <h2>Line Status</h2>
-            <div class="metro-map-container">
-                <div id="metro-line" class="metro-line"></div>
-            </div>
-            <div class="data-tables-container">
-                <div>
-                    <h3>Station Details</h3>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Station</th>
-                                <th>Passengers</th>
-                                <th>Buses</th>
-                                <th>Wheelchairs</th>
-                            </tr>
-                        </thead>
-                        <tbody id="station-table-body"></tbody>
-                    </table>
-                </div>
-                <div>
-                    <h3>Train Details</h3>
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Train ID</th>
-                                <th>Location</th>
-                                <th>Coaches</th>
-                                <th>Direction</th>
-                            </tr>
-                        </thead>
-                        <tbody id="train-table-body"></tbody>
-                    </table>
-                </div>
+    <div id="dashboard">
+        <div class="top-bar">
+            <div class="top-bar-title">MCCS Dashboard</div>
+            <div class="top-bar-nav">
+                <a href="#" onclick="showPage('home')" class="active">Home</a>
+                <a href="#" onclick="showPage('line-status')">Line Status</a>
+                <a href="#" onclick="showPage('bus-details')">Bus Details</a>
+                <a href="#" onclick="showPage('additional-details')">Additional Details</a>
+                <a href="#" onclick="showPage('logs')">Logs</a>
+                <a href="#" onclick="showPage('settings')">Settings</a>
+                <button id="logout-btn">Logout</button>
             </div>
         </div>
 
-        <div id="logs-page" class="page-content">
-            <h2>System Logs</h2>
-            <p>This page would contain system event logs.</p>
-        </div>
+        <div class="page-container">
+            <div id="home-page" class="page-content active">
+                <h2>Dashboard Overview</h2>
+                <div class="home-grid">
+                    <div class="congestion-graph-container">
+                        <h3>Predicted Congestion Levels</h3>
+                        <svg id="congestion-graph" width="100%" height="400" viewbox="0 0 800 400"></svg>
+                        <div id="graph-legend" class="graph-legend"></div>
+                    </div>
+                    <div class="notifications-container">
+                        <h3>Important Notifications</h3>
+                        <div id="notifications-list" class="notifications-list"></div>
+                    </div>
+                </div>
+            </div>
 
-        <div id="settings-page" class="page-content">
-            <h2>System Settings</h2>
-            <p>This page would contain configuration options.</p>
+            <div id="line-status-page" class="page-content">
+                <h2>Line Status</h2>
+                <div class="metro-map-container"> <div id="metro-line" class="metro-line"></div> </div>
+                <div class="data-tables-container">
+                    <div> <h3>Station Details</h3> <table class="data-table"> <thead> <tr> <th>Station</th> <th>Passengers</th> <th>Buses</th> <th>Wheelchairs</th> </tr> </thead> <tbody id="station-table-body"></tbody> </table> </div>
+                    <div> <h3>Train Details</h3> <table class="data-table"> <thead> <tr> <th>Train ID</th> <th>Location</th> <th>Coaches</th> <th>Direction</th> </tr> </thead> <tbody id="train-table-body"></tbody> </table> </div>
+                </div>
+            </div>
+
+            <div id="bus-details-page" class="page-content">
+                <h2>Bus Details</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Bus ID</th>
+                            <th>On Metro Duty</th>
+                            <th>Passengers / Capacity</th>
+                            <th>Wheelchair Support</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bus-table-body"></tbody>
+                </table>
+            </div>
+
+            <div id="additional-details-page" class="page-content">
+                <h2>Additional Details</h2>
+                <div class="data-tables-container">
+                    <div> <h3>Wheelchair Status</h3> <table class="data-table"> <thead> <tr> <th>ID</th> <th>Station</th> <th>Availability</th> <th>Allotted Staff</th> </tr> </thead> <tbody id="wheelchair-table-body"></tbody> </table> </div>
+                    <div> <h3>Staff Details</h3> <table class="data-table"> <thead> <tr> <th>Name (ID)</th> <th>Station</th> <th>Duty</th> </tr> </thead> <tbody id="staff-table-body"></tbody> </table> </div>
+                </div>
+            </div>
+
+            <div id="logs-page" class="page-content">
+                <h2>Ticket Logs</h2>
+                <div id="log-list"></div>
+            </div>
+
+            <div id="settings-page" class="page-content">
+                <h2>System Settings</h2>
+                <div class="settings-grid">
+                    <div class="setting-group" id="station-capacity-settings">
+                        </div>
+                    <div class="setting-group">
+                        <h4>Core Logic</h4>
+                        <div class="setting-item"> <label for="reallocation-toggle">Reallocation System</label> <label class="toggle-switch"><input type="checkbox" id="reallocation-toggle" checked><span class="slider"></span></label> </div>
+                        <div class="setting-item"> <label for="emergency-threshold">Emergency Time Threshold (min)</label> <input type="number" id="emergency-threshold" value="30"> </div>
+                        <div class="setting-item"> <label for="bus-dispatch-delay">Bus Dispatch Delay (min)</label> <input type="number" id="bus-dispatch-delay" value="5"> </div>
+                    </div>
+                    <div class="setting-group">
+                        <h4>Dashboard</h4>
+                        <div class="setting-item"> <label for="refresh-interval">Data Refresh Interval (s)</label> <input type="number" id="refresh-interval" value="3"> </div>
+                        <div class="setting-item"> <label for="alert-sounds">Enable Alert Sounds</label> <label class="toggle-switch"><input type="checkbox" id="alert-sounds"><span class="slider"></span></label> </div>
+                        <div class="setting-item"> <label for="theme-select">Theme</label> <span>Dark</span> </div>
+                    </div>
+                     <div class="setting-group">
+                        <h4>System & Data</h4>
+                        <div class="setting-item"> <label for="api-endpoint">API Endpoint URL</label> <input type="text" id="api-endpoint" value="http://127.0.0.1:5000"> </div>
+                         <div class="setting-item"> <label for="log-retention">Log Retention (days)</label> <input type="number" id="log-retention" value="90"> </div>
+                         <div class="setting-item"> <label for="notification-toggle">Enable Critical Notifications</label> <label class="toggle-switch"><input type="checkbox" id="notification-toggle" checked><span class="slider"></span></label> </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        // --- Data Simulation ---
-        let stations = [
-            { id: 'HAL', name: 'Halasuru', left: '10%', passengers: 0, buses: ['500C'], wheelchairs: 2 },
-            { id: 'TRI', name: 'Trinity', left: '25%', passengers: 1, buses: [], wheelchairs: 1 },
-            { id: 'MGR', name: 'MG Road', left: '40%', passengers: 2, buses: ['201R'], wheelchairs: 3 },
-            { id: 'CBP', name: 'Cubbon Park', left: '55%', passengers: 3, buses: [], wheelchairs: 0 },
-            // MODIFIED: Added multiple buses to demonstrate comma separation
-            { id: 'KMP', name: 'Kempegowda', left: '70%', passengers: 1, buses: ['KBS-1K', 'V-500D'], wheelchairs: 5 },
-            { id: 'KSR', name: 'KSR City', left: '85%', passengers: 0, buses: [], wheelchairs: 2 }
-        ];
+        // --- Data Declarations ---
+        let stations, trains, staff, wheelchairs, buses, ticketLogs, notifications;
 
-        // MODIFIED: Train data now includes a 'location'
-        let trains = [
-            { id: 'TRN-101', location: 'At Halasuru', coaches: 6, direction: 'right' },
-            { id: 'TRN-102', location: 'Between TRI & MGR', coaches: 8, direction: 'right' },
-            { id: 'TRN-103', location: 'At Cubbon Park', coaches: 6, direction: 'right' },
-            { id: 'TRN-201', location: 'At KSR City', coaches: 6, direction: 'left' },
-            { id: 'TRN-202', location: 'Between KMP & CBP', coaches: 6, direction: 'left' },
-            { id: 'TRN-203', location: 'At Trinity', coaches: 8, direction: 'left' },
-        ];
-
-        // --- Core Render Functions ---
+        // --- Render Functions ---
         function renderAll() {
             renderMap();
             renderTables();
+            renderAdditionalDetailsTables();
+            renderLogs();
+            renderBusDetailsTable();
+            renderCongestionGraph();
+            renderNotifications();
+        }
+
+        function renderCongestionGraph() {
+            const svg = document.getElementById('congestion-graph');
+            const legend = document.getElementById('graph-legend');
+            if (!svg || !legend) return;
+            svg.innerHTML = '';
+            legend.innerHTML = '';
+            const colors = ['#0f62fe', '#ff7eb6', '#42be65', '#a56eff', '#007d79', '#fa4d56'];
+            const padding = { top: 20, right: 20, bottom: 30, left: 40 };
+            const width = 800;
+            const height = 400;
+            
+            // Draw axes
+            const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            xAxis.setAttribute('x1', padding.left);
+            xAxis.setAttribute('y1', height - padding.bottom);
+            xAxis.setAttribute('x2', width - padding.right);
+            xAxis.setAttribute('y2', height - padding.bottom);
+            xAxis.setAttribute('stroke', '#393939');
+            svg.appendChild(xAxis);
+            
+            const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            yAxis.setAttribute('x1', padding.left);
+            yAxis.setAttribute('y1', padding.top);
+            yAxis.setAttribute('x2', padding.left);
+            yAxis.setAttribute('y2', height - padding.bottom);
+            yAxis.setAttribute('stroke', '#393939');
+            svg.appendChild(yAxis);
+
+            // Draw lines and legend
+            stations.forEach((station, i) => {
+                let points = '';
+                for (let j = 0; j < 10; j++) {
+                    const x = padding.left + (width - padding.left - padding.right) / 9 * j;
+                    const y = height - padding.bottom - Math.random() * (height - padding.top - padding.bottom);
+                    points += `${x},${y} `;
+                }
+                const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                polyline.setAttribute('points', points.trim());
+                polyline.setAttribute('fill', 'none');
+                polyline.setAttribute('stroke', colors[i % colors.length]);
+                polyline.setAttribute('stroke-width', '2');
+                svg.appendChild(polyline);
+
+                legend.innerHTML += `<div class="legend-item"><span class="legend-color" style="background-color:${colors[i % colors.length]}"></span>${station.name}</div>`;
+            });
+        }
+        
+        function renderNotifications() {
+            const list = document.getElementById('notifications-list');
+            if (!list) return;
+            list.innerHTML = '';
+            notifications.forEach(n => {
+                const icon = n.type === 'critical' ? '🔴' : (n.type === 'warning' ? '🟡' : '🔵');
+                list.innerHTML += `<div class="notification-item ${n.type}"><div class="notification-icon">${icon}</div><div class="notification-content"><p>${n.message}</p><span>${n.time}</span></div></div>`;
+            });
+        }
+
+        function renderBusDetailsTable() {
+            const tbody = document.getElementById('bus-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            buses.forEach(b => {
+                tbody.innerHTML += `<tr><td>${b.id}</td><td>${b.onMetroDuty ? 'Yes' : 'No'}</td><td>${b.passengers} / ${b.capacity}</td><td>${b.wheelchair ? 'Yes' : 'No'}</td><td>${b.type}</td><td>${b.location}</td></tr>`;
+            });
+        }
+        
+        function renderSettings() {
+            const container = document.getElementById('station-capacity-settings');
+            if (!container) return;
+            container.innerHTML = '<h4>Station Capacity</h4>';
+            stations.forEach(s => {
+                container.innerHTML += `<div class="setting-item"><label for="cap-${s.id}">${s.name} Capacity</label><input type="number" id="cap-${s.id}" value="${s.capacity}"></div>`;
+            });
+        }
+        
+        function renderLogs() {
+            const logList = document.getElementById('log-list');
+            if (!logList) return;
+            logList.innerHTML = '';
+            ticketLogs.forEach((log, index) => {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                let emergencyHtml = `<strong>Emergency:</strong> No`;
+                if (log.emergency.isEmergency) {
+                    emergencyHtml = `<strong>Emergency:</strong> Yes (Time available: ${log.emergency.time} mins)`;
+                }
+                const busHtml = log.bus ? `<strong>Bus Details:</strong> ${log.bus} from ${log.allotted_station}` : '<strong>Bus Details:</strong> N/A';
+                const wheelchairHtml = log.wheelchair ? `<strong>Wheelchair:</strong> ${log.wheelchair.id} (Coach ${log.wheelchair.coach})` : '<strong>Wheelchair:</strong> Not required';
+                
+                logEntry.innerHTML = `<div class="log-header">Ticket #${index + 1}</div><div class="log-details"><div class="log-detail-item"><strong>Original Station:</strong> ${log.original_station}</div><div class="log-detail-item"><strong>Allotted Station:</strong> ${log.allotted_station}</div><div class="log-detail-item">${emergencyHtml}</div><div class="log-detail-item">${busHtml}</div><div class="log-detail-item">${wheelchairHtml}</div></div>`;
+                logList.appendChild(logEntry);
+            });
         }
 
         function renderMap() {
             const metroLine = document.getElementById('metro-line');
-            metroLine.innerHTML = ''; // Clear previous elements
-
-            // Render Stations
+            if (!metroLine) return;
+            metroLine.innerHTML = '';
             stations.forEach(station => {
                 const stationMarker = document.createElement('div');
                 stationMarker.className = 'station-marker';
                 stationMarker.style.left = station.left;
-
                 const stationCircle = document.createElement('div');
                 stationCircle.className = 'station-circle';
-                
                 const stationLabel = document.createElement('div');
                 stationLabel.className = 'station-label';
                 stationLabel.textContent = station.name;
-
-                if (station.passengers > 2) {
-                    stationCircle.classList.add('status-red');
-                } else if (station.passengers > 0) {
-                    stationCircle.classList.add('status-yellow');
-                } else {
-                    stationCircle.classList.add('status-green');
-                }
-
+                if (station.passengers > 2) { stationCircle.classList.add('status-red'); } 
+                else if (station.passengers > 0) { stationCircle.classList.add('status-yellow'); }
+                else { stationCircle.classList.add('status-green'); }
                 stationMarker.appendChild(stationCircle);
                 stationMarker.appendChild(stationLabel);
                 metroLine.appendChild(stationMarker);
             });
-
-            // REMOVED: The section for rendering animated trains was here
         }
 
         function renderTables() {
             const stationTBody = document.getElementById('station-table-body');
             const trainTBody = document.getElementById('train-table-body');
+            if (!stationTBody || !trainTBody) return;
             stationTBody.innerHTML = '';
             trainTBody.innerHTML = '';
-
-            // Populate Station Table
             stations.forEach(s => {
                 let colorClass = s.passengers > 2 ? 'status-red' : (s.passengers > 0 ? 'status-yellow' : 'status-green');
                 let busText = s.buses.length > 0 ? s.buses.join(', ') : 'None';
-                stationTBody.innerHTML += `
-                    <tr>
-                        <td><span class="status-indicator ${colorClass}"></span>${s.name}</td>
-                        <td>${s.passengers}</td>
-                        <td>${busText}</td>
-                        <td>${s.wheelchairs}</td>
-                    </tr>
-                `;
+                stationTBody.innerHTML += `<tr><td><span class="status-indicator ${colorClass}"></span>${s.name}</td><td>${s.passengers}</td><td>${busText}</td><td>${s.wheelchairs}</td></tr>`;
             });
-
-            // MODIFIED: Populate Train Table with new location column
             trains.forEach(t => {
-                trainTBody.innerHTML += `
-                    <tr>
-                        <td>${t.id}</td>
-                        <td>${t.location}</td>
-                        <td>${t.coaches}</td>
-                        <td>${t.direction.charAt(0).toUpperCase() + t.direction.slice(1)}</td>
-                    </tr>
-                `;
+                trainTBody.innerHTML += `<tr><td>${t.id}</td><td>${t.location}</td><td>${t.coaches}</td><td>${t.direction.charAt(0).toUpperCase() + t.direction.slice(1)}</td></tr>`;
+            });
+        }
+
+        function renderAdditionalDetailsTables() {
+            const wheelchairTBody = document.getElementById('wheelchair-table-body');
+            const staffTBody = document.getElementById('staff-table-body');
+            if (!wheelchairTBody || !staffTBody) return;
+            wheelchairTBody.innerHTML = '';
+            staffTBody.innerHTML = '';
+            wheelchairs.forEach(w => {
+                const availabilityClass = w.isAvailable ? 'availability-vacant' : 'availability-occupied';
+                const availabilityText = w.isAvailable ? 'Vacant' : 'Occupied';
+                const staffName = w.staffId ? staff.find(s => s.id === w.staffId).name : 'N/A';
+                wheelchairTBody.innerHTML += `<tr><td>${w.id}</td><td>${w.station}</td><td><span class="${availabilityClass}">${availabilityText}</span></td><td>${staffName}</td></tr>`;
+            });
+            staff.forEach(s => {
+                staffTBody.innerHTML += `<tr><td>${s.name} (${s.id})</td><td>${s.station}</td><td>${s.duty}</td></tr>`;
             });
         }
         
-        // REMOVED: All dialog box functions were here
-
-        // --- Page Navigation ---
         function showPage(pageId) {
             document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
             document.getElementById(pageId + '-page').classList.add('active');
-            
             document.querySelectorAll('.top-bar-nav a').forEach(a => a.classList.remove('active'));
             document.querySelector(`.top-bar-nav a[onclick="showPage('${pageId}')"]`).classList.add('active');
         }
 
-        // --- Initialization and Simulation ---
+        // --- Initialization and Event Listeners ---
         document.addEventListener('DOMContentLoaded', () => {
-            renderAll();
+            // Initialize Data
+            const stationNames = ['Halasuru', 'Trinity', 'MG Road', 'Cubbon Park', 'Kempegowda', 'KSR City'];
+            staff = [ { id: 'S01', name: 'Anjali', station: 'MG Road', duty: 'Security' }, { id: 'S02', name: 'Bipin', station: 'MG Road', duty: 'Wheelchair' }, { id: 'S03', name: 'Chirag', station: 'Kempegowda', duty: 'Wheelchair' }, { id: 'S04', name: 'Divya', station: 'Halasuru', duty: 'Customer Assistance' }, { id: 'S05', name: 'Eshwar', station: 'Trinity', duty: 'Security' }, { id: 'S06', name: 'Farah', station: 'KSR City', duty: 'Wheelchair' }, { id: 'S07', name: 'Girish', station: 'Cubbon Park', duty: 'Wheelchair' }, { id: 'S08', name: 'Hema', station: 'Kempegowda', duty: 'Customer Assistance' }, { id: 'S09', name: 'Imran', station: 'MG Road', duty: 'Wheelchair' }, { id: 'S10', name: 'Jyoti', station: 'Trinity', duty: 'Wheelchair' }, { id: 'S11', name: 'Karan', station: 'Halasuru', duty: 'Security' }, { id: 'S12', name: 'Lata', station: 'KSR City', duty: 'Wheelchair' }, { id: 'S13', name: 'Manish', station: 'Kempegowda', duty: 'Wheelchair' }, { id: 'S14', name: 'Nisha', station: 'MG Road', duty: 'Customer Assistance' }, { id: 'S15', name: 'Omar', station: 'Trinity', duty: 'Wheelchair' }, { id: 'S16', name: 'Priya', station: 'Cubbon Park', duty: 'Wheelchair' }, { id: 'S17', name: 'Rahul', station: 'Halasuru', duty: 'Wheelchair' }, { id: 'S18', name: 'Sunita', station: 'KSR City', duty: 'Security' }, { id: 'S19', name: 'Tarun', station: 'Kempegowda', duty: 'Wheelchair' }, { id: 'S20', name: 'Usha', station: 'MG Road', duty: 'Wheelchair' }, { id: 'S21', name: 'Vikram', station: 'Trinity', duty: 'Customer Assistance' }, { id: 'S22', name: 'Waseem', station: 'Cubbon Park', duty: 'Wheelchair' }, { id: 'S23', name: 'Yasmin', station: 'KSR City', duty: 'Security' } ];
+            function generateWheelchairs(staffList) { const fleet = []; let staffIndex = 0; for (const prefix of ['A', 'B', 'C']) { for (let i = 1; i <= 9; i++) { const isAvailable = Math.random() > 0.3; let assignedStaffId = null; if (!isAvailable) { while(staffList[staffIndex % staffList.length].duty !== 'Wheelchair') { staffIndex++; } assignedStaffId = staffList[staffIndex % staffList.length].id; staffIndex++; } fleet.push({ id: `${prefix}${i}`, station: stationNames[Math.floor(Math.random() * stationNames.length)], isAvailable: isAvailable, staffId: assignedStaffId }); } } return fleet; }
+            wheelchairs = generateWheelchairs(staff);
+            stations = [ { id: 'HAL', name: 'Halasuru', left: '10%', passengers: 0, buses: ['500C'], wheelchairs: 2, capacity: 5 }, { id: 'TRI', name: 'Trinity', left: '25%', passengers: 1, buses: [], wheelchairs: 1, capacity: 5 }, { id: 'MGR', name: 'MG Road', left: '40%', passengers: 2, buses: ['201R'], wheelchairs: 3, capacity: 5 }, { id: 'CBP', name: 'Cubbon Park', left: '55%', passengers: 3, buses: [], wheelchairs: 0, capacity: 5 }, { id: 'KMP', name: 'Kempegowda', left: '70%', passengers: 1, buses: ['KBS-1K', 'V-500D'], wheelchairs: 5, capacity: 10 }, { id: 'KSR', name: 'KSR City', left: '85%', passengers: 0, buses: [], wheelchairs: 2, capacity: 8 } ];
+            trains = [ { id: 'TRN-101', location: 'At Halasuru', coaches: 6, direction: 'right' }, { id: 'TRN-102', location: 'Between TRI & MGR', coaches: 8, direction: 'right' }, { id: 'TRN-103', location: 'At Cubbon Park', coaches: 6, direction: 'right' }, { id: 'TRN-104', location: 'At Kempegowda', coaches: 8, direction: 'right' }, { id: 'TRN-201', location: 'At KSR City', coaches: 6, direction: 'left' }, { id: 'TRN-202', location: 'Between KMP & CBP', coaches: 6, direction: 'left' }, { id: 'TRN-203', location: 'At Trinity', coaches: 8, direction: 'left' }, { id: 'TRN-204', location: 'At MG Road', coaches: 6, direction: 'left' } ];
+            ticketLogs = [ { original_station: 'MG Road', allotted_station: 'Cubbon Park', emergency: { isEmergency: false }, bus: '500C', wheelchair: null }, { original_station: 'Trinity', allotted_station: 'Trinity', emergency: { isEmergency: false }, bus: null, wheelchair: { id: 'A1', coach: 'E' } }, { original_station: 'Kempegowda', allotted_station: 'Kempegowda', emergency: { isEmergency: true, time: 25 }, bus: null, wheelchair: null }, { original_station: 'Halasuru', allotted_station: 'Halasuru', emergency: { isEmergency: false }, bus: null, wheelchair: null }, { original_station: 'KSR City', allotted_station: 'Kempegowda', emergency: { isEmergency: false }, bus: 'KBS-1K', wheelchair: { id: 'B1', coach: 'B' } }, ];
+            buses = [ { id: '500C', onMetroDuty: true, capacity: 40, passengers: 25, wheelchair: true, type: 'AC', location: 'Near MG Road' }, { id: '201R', onMetroDuty: true, capacity: 35, passengers: 35, wheelchair: false, type: 'Non-AC', location: 'At Trinity' }, { id: 'KBS-1K', onMetroDuty: true, capacity: 40, passengers: 10, wheelchair: true, type: 'AC', location: 'At Kempegowda' }, { id: 'V-500D', onMetroDuty: false, capacity: 40, passengers: 20, wheelchair: true, type: 'AC', location: 'City Market' }, { id: '315E', onMetroDuty: false, capacity: 35, passengers: 30, wheelchair: false, type: 'Non-AC', location: 'Marathahalli' }, ];
+            notifications = [ { type: 'critical', message: 'Cubbon Park at max limit. All allocation has halted.', time: '2 min ago' }, { type: 'warning', message: 'Buses stuck near Halasuru gate due to heavy traffic.', time: '5 min ago' }, { type: 'info', message: 'Train TRN-102 running 5 minutes behind schedule.', time: '8 min ago' }, { type: 'warning', message: 'High passenger volume reported at Kempegowda.', time: '12 min ago' }, { type: 'info', message: 'Wheelchair B1 has been returned and is now available.', time: '15 min ago' }, { type: 'critical', message: 'Sensor network offline at Trinity station.', time: '21 min ago' }, { type: 'info', message: 'Staff member S16 (Priya) has started her shift.', time: '30 min ago' }, { type: 'info', message: 'Routine maintenance scheduled for Line 2 tonight.', time: '45 min ago' }, { type: 'warning', message: 'Weather alert: Heavy rains expected. Expect delays.', time: '1 hour ago' }, { type: 'info', message: 'New bus route 410F added for backup.', time: '2 hours ago' }, ];
 
-            // Simulate passenger count changes
+            // Login/Logout and Simulation Logic
+            const loginContainer = document.getElementById('login-container');
+            const dashboard = document.getElementById('dashboard');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            function handleLogin() { if (document.getElementById('username').value === 'admin1' && document.getElementById('password').value === 'admin1') { loginContainer.style.display = 'none'; dashboard.style.display = 'block'; renderAll(); renderSettings(); } else { document.getElementById('login-message').textContent = 'Invalid username or password.'; } }
+            function handleLogout() { dashboard.style.display = 'none'; loginContainer.style.display = 'flex'; document.getElementById('username').value = 'admin1'; document.getElementById('password').value = 'admin1'; document.getElementById('login-message').textContent = ''; }
+            loginBtn.addEventListener('click', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+
             setInterval(() => {
-                const randomStationIndex = Math.floor(Math.random() * stations.length);
-                const change = Math.random() > 0.5 ? 1 : -1;
-                stations[randomStationIndex].passengers += change;
-                if (stations[randomStationIndex].passengers < 0) {
-                    stations[randomStationIndex].passengers = 0;
+                if (dashboard.style.display === 'block') {
+                    const i = Math.floor(Math.random() * stations.length);
+                    stations[i].passengers += (Math.random() > 0.5 ? 1 : -1);
+                    if (stations[i].passengers < 0) stations[i].passengers = 0;
+                    renderAll();
                 }
-                renderAll(); // Re-render both map and tables
             }, 3000);
         });
     </script>
