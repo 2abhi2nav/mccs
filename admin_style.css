@@ -44,7 +44,7 @@ body, html {
 
 /* --- Main Content --- */
 .page-container {
-    padding-top: 60px; /* Space for the fixed top bar */
+    padding-top: 60px;
 }
 .page-content {
     display: none;
@@ -53,94 +53,87 @@ body, html {
 .page-content.active {
     display: block;
 }
+.page-content h2 {
+    margin-top: 0;
+    font-weight: 300;
+    font-size: 32px;
+    border-bottom: 1px solid #393939;
+    padding-bottom: 16px;
+}
 
-/* --- Metro Map Visualization --- */
+/* --- Metro Map Visualization (Horizontal) --- */
 .metro-map-container {
     display: flex;
     justify-content: center;
-    gap: 200px;
-    padding: 40px 0;
-    height: calc(100vh - 164px); /* Full height minus padding and top bar */
-    overflow-y: auto;
+    align-items: center;
+    padding: 80px 0;
+    min-height: 150px;
 }
 .metro-line {
-    width: 8px;
+    width: 90%;
+    height: 8px;
     background-color: #393939;
     position: relative;
     border-radius: 4px;
 }
-.station-circle {
+.station-marker {
     position: absolute;
-    left: 50%;
+    bottom: 20px; /* MODIFIED: Increased gap between line and circles */
     transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.station-circle {
     width: 24px;
     height: 24px;
     border: 4px solid #393939;
     border-radius: 50%;
-    cursor: pointer;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    background-color: #161616;
 }
-.station-circle:hover {
-    transform: translateX(-50%) scale(1.3);
-    border-color: #f4f4f4;
+.station-label {
+    position: absolute;
+    bottom: -30px;
+    white-space: nowrap;
+    font-size: 12px;
+    color: #c6c6c6;
+    font-weight: 600;
 }
 .station-circle.status-green { background-color: #24a148; }
 .station-circle.status-yellow { background-color: #f1c21b; }
 .station-circle.status-red { background-color: #da1e28; }
 
-/* --- Train Animation --- */
-.train-marker {
-    position: absolute;
-    left: 15px; /* Offset from the line */
-    width: 6px;
-    height: 20px;
-    background-color: #0f62fe;
-    border-radius: 2px;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-}
-.train-marker:hover {
-    transform: scale(1.5);
-}
-.train-up {
-    animation: move-up 30s linear infinite;
-}
-.train-down {
-    left: -21px; /* Offset to the other side */
-    animation: move-down 30s linear infinite;
-}
-@keyframes move-up {
-    from { top: 100%; }
-    to { top: -20px; }
-}
-@keyframes move-down {
-    from { top: -20px; }
-    to { top: 100%; }
-}
+/* REMOVED: All train animation and marker styles were here */
 
-/* --- Dialog Box --- */
-.dialog-box {
-    display: none;
-    position: fixed;
-    background-color: #393939;
-    border: 1px solid #8d8d8d;
-    border-radius: 8px;
-    padding: 16px;
-    width: 220px;
-    z-index: 1001;
-    pointer-events: none; /* Prevents the box from interfering with mouse events */
+/* --- Data Tables --- */
+.data-tables-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 20px;
 }
-.dialog-box h4 {
-    margin: 0 0 12px 0;
-    color: #0f62fe;
-    font-size: 16px;
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
 }
-.dialog-box p {
-    margin: 4px 0;
+.data-table th, .data-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #393939;
+}
+.data-table th {
+    background-color: #262626;
     font-size: 14px;
+    font-weight: 600;
 }
-.dialog-box p strong {
-    color: #f4f4f4;
-    min-width: 100px;
+.data-table td {
+    font-size: 14px;
+    color: #c6c6c6;
+}
+.status-indicator {
     display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
 }

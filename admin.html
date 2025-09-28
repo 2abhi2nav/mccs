@@ -22,9 +22,39 @@
 
     <div class="page-container">
         <div id="home-page" class="page-content active">
+            <h2>Line Status</h2>
             <div class="metro-map-container">
-                <div id="line-1" class="metro-line"></div>
-                <div id="line-2" class="metro-line"></div>
+                <div id="metro-line" class="metro-line"></div>
+            </div>
+            <div class="data-tables-container">
+                <div>
+                    <h3>Station Details</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Station</th>
+                                <th>Passengers</th>
+                                <th>Buses</th>
+                                <th>Wheelchairs</th>
+                            </tr>
+                        </thead>
+                        <tbody id="station-table-body"></tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3>Train Details</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Train ID</th>
+                                <th>Location</th>
+                                <th>Coaches</th>
+                                <th>Direction</th>
+                            </tr>
+                        </thead>
+                        <tbody id="train-table-body"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -39,110 +69,101 @@
         </div>
     </div>
 
-    <div id="station-dialog" class="dialog-box"></div>
-    <div id="train-dialog" class="dialog-box"></div>
-
     <script>
         // --- Data Simulation ---
         let stations = [
-            { id: 'HAL', name: 'Halasuru', line: 1, top: '10%', passengers: 0, buses: ['500C'], wheelchairs: 2 },
-            { id: 'TRI', name: 'Trinity', line: 1, top: '25%', passengers: 1, buses: [], wheelchairs: 1 },
-            { id: 'MGR', name: 'MG Road', line: 1, top: '40%', passengers: 2, buses: ['201R'], wheelchairs: 3 },
-            { id: 'CBP', name: 'Cubbon Park', line: 1, top: '55%', passengers: 3, buses: [], wheelchairs: 0 },
-            { id: 'KMP', name: 'Kempegowda', line: 1, top: '70%', passengers: 1, buses: ['KBS-1K'], wheelchairs: 5 },
-            { id: 'KSR', name: 'KSR City', line: 1, top: '85%', passengers: 0, buses: [], wheelchairs: 2 }
+            { id: 'HAL', name: 'Halasuru', left: '10%', passengers: 0, buses: ['500C'], wheelchairs: 2 },
+            { id: 'TRI', name: 'Trinity', left: '25%', passengers: 1, buses: [], wheelchairs: 1 },
+            { id: 'MGR', name: 'MG Road', left: '40%', passengers: 2, buses: ['201R'], wheelchairs: 3 },
+            { id: 'CBP', name: 'Cubbon Park', left: '55%', passengers: 3, buses: [], wheelchairs: 0 },
+            // MODIFIED: Added multiple buses to demonstrate comma separation
+            { id: 'KMP', name: 'Kempegowda', left: '70%', passengers: 1, buses: ['KBS-1K', 'V-500D'], wheelchairs: 5 },
+            { id: 'KSR', name: 'KSR City', left: '85%', passengers: 0, buses: [], wheelchairs: 2 }
         ];
 
+        // MODIFIED: Train data now includes a 'location'
         let trains = [
-            { id: 'TRN-101', coaches: 6, line: 1, direction: 'down' },
-            { id: 'TRN-102', coaches: 8, line: 1, direction: 'down' },
-            { id: 'TRN-201', coaches: 6, line: 2, direction: 'up' },
-            { id: 'TRN-202', coaches: 6, line: 2, direction: 'up' },
+            { id: 'TRN-101', location: 'At Halasuru', coaches: 6, direction: 'right' },
+            { id: 'TRN-102', location: 'Between TRI & MGR', coaches: 8, direction: 'right' },
+            { id: 'TRN-103', location: 'At Cubbon Park', coaches: 6, direction: 'right' },
+            { id: 'TRN-201', location: 'At KSR City', coaches: 6, direction: 'left' },
+            { id: 'TRN-202', location: 'Between KMP & CBP', coaches: 6, direction: 'left' },
+            { id: 'TRN-203', location: 'At Trinity', coaches: 8, direction: 'left' },
         ];
 
-        // --- Core Functions ---
-        function renderMetroMap() {
-            const line1 = document.getElementById('line-1');
-            const line2 = document.getElementById('line-2');
-            line1.innerHTML = ''; // Clear previous elements
-            line2.innerHTML = '';
+        // --- Core Render Functions ---
+        function renderAll() {
+            renderMap();
+            renderTables();
+        }
+
+        function renderMap() {
+            const metroLine = document.getElementById('metro-line');
+            metroLine.innerHTML = ''; // Clear previous elements
 
             // Render Stations
             stations.forEach(station => {
-                const stationDiv = document.createElement('div');
-                stationDiv.className = 'station-circle';
-                stationDiv.style.top = station.top;
+                const stationMarker = document.createElement('div');
+                stationMarker.className = 'station-marker';
+                stationMarker.style.left = station.left;
 
-                // Set color based on passenger count
-                if (station.passengers > 2) {
-                    stationDiv.classList.add('status-red');
-                } else if (station.passengers > 0) {
-                    stationDiv.classList.add('status-yellow');
-                } else {
-                    stationDiv.classList.add('status-green');
-                }
-
-                // Add hover events
-                stationDiv.addEventListener('mouseover', e => showStationDialog(e, station));
-                stationDiv.addEventListener('mouseout', hideDialogs);
-
-                if (station.line === 1) {
-                    line1.appendChild(stationDiv);
-                } else {
-                    line2.appendChild(stationDiv);
-                }
-            });
-
-            // Render Trains
-            trains.forEach(train => {
-                const trainDiv = document.createElement('div');
-                trainDiv.className = `train-marker train-${train.direction}`;
-
-                trainDiv.addEventListener('mouseover', e => showTrainDialog(e, train));
-                trainDiv.addEventListener('mouseout', hideDialogs);
+                const stationCircle = document.createElement('div');
+                stationCircle.className = 'station-circle';
                 
-                if (train.line === 1) {
-                    line1.appendChild(trainDiv);
+                const stationLabel = document.createElement('div');
+                stationLabel.className = 'station-label';
+                stationLabel.textContent = station.name;
+
+                if (station.passengers > 2) {
+                    stationCircle.classList.add('status-red');
+                } else if (station.passengers > 0) {
+                    stationCircle.classList.add('status-yellow');
                 } else {
-                    line2.appendChild(trainDiv);
+                    stationCircle.classList.add('status-green');
                 }
+
+                stationMarker.appendChild(stationCircle);
+                stationMarker.appendChild(stationLabel);
+                metroLine.appendChild(stationMarker);
             });
+
+            // REMOVED: The section for rendering animated trains was here
         }
 
-        // --- Dialog Box Functions ---
-        const stationDialog = document.getElementById('station-dialog');
-        const trainDialog = document.getElementById('train-dialog');
+        function renderTables() {
+            const stationTBody = document.getElementById('station-table-body');
+            const trainTBody = document.getElementById('train-table-body');
+            stationTBody.innerHTML = '';
+            trainTBody.innerHTML = '';
 
-        function showStationDialog(event, station) {
-            stationDialog.innerHTML = `
-                <h4>${station.name}</h4>
-                <p><strong>Passengers:</strong> ${station.passengers}</p>
-                <p><strong>Buses:</strong> ${station.buses.length > 0 ? station.buses.join(', ') : 'None'}</p>
-                <p><strong>Wheelchairs:</strong> ${station.wheelchairs}</p>
-            `;
-            positionDialog(event, stationDialog);
-            stationDialog.style.display = 'block';
+            // Populate Station Table
+            stations.forEach(s => {
+                let colorClass = s.passengers > 2 ? 'status-red' : (s.passengers > 0 ? 'status-yellow' : 'status-green');
+                let busText = s.buses.length > 0 ? s.buses.join(', ') : 'None';
+                stationTBody.innerHTML += `
+                    <tr>
+                        <td><span class="status-indicator ${colorClass}"></span>${s.name}</td>
+                        <td>${s.passengers}</td>
+                        <td>${busText}</td>
+                        <td>${s.wheelchairs}</td>
+                    </tr>
+                `;
+            });
+
+            // MODIFIED: Populate Train Table with new location column
+            trains.forEach(t => {
+                trainTBody.innerHTML += `
+                    <tr>
+                        <td>${t.id}</td>
+                        <td>${t.location}</td>
+                        <td>${t.coaches}</td>
+                        <td>${t.direction.charAt(0).toUpperCase() + t.direction.slice(1)}</td>
+                    </tr>
+                `;
+            });
         }
         
-        function showTrainDialog(event, train) {
-            trainDialog.innerHTML = `
-                <h4>Train ${train.id}</h4>
-                <p><strong>Coaches:</strong> ${train.coaches}</p>
-                <p><strong>Direction:</strong> ${train.direction.toUpperCase()}</p>
-            `;
-            positionDialog(event, trainDialog);
-            trainDialog.style.display = 'block';
-        }
-
-        function hideDialogs() {
-            stationDialog.style.display = 'none';
-            trainDialog.style.display = 'none';
-        }
-
-        function positionDialog(event, dialog) {
-            dialog.style.left = (event.clientX + 20) + 'px';
-            dialog.style.top = (event.clientY - 20) + 'px';
-        }
+        // REMOVED: All dialog box functions were here
 
         // --- Page Navigation ---
         function showPage(pageId) {
@@ -155,7 +176,7 @@
 
         // --- Initialization and Simulation ---
         document.addEventListener('DOMContentLoaded', () => {
-            renderMetroMap();
+            renderAll();
 
             // Simulate passenger count changes
             setInterval(() => {
@@ -165,8 +186,8 @@
                 if (stations[randomStationIndex].passengers < 0) {
                     stations[randomStationIndex].passengers = 0;
                 }
-                renderMetroMap();
-            }, 3000); // Update every 3 seconds
+                renderAll(); // Re-render both map and tables
+            }, 3000);
         });
     </script>
 </body>
