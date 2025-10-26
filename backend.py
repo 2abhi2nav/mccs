@@ -5,7 +5,6 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-# --- Centralized System State ---
 def get_initial_state():
     station_names = ['Halasuru', 'Trinity', 'MG Road', 'Cubbon Park', 'Kempegowda', 'KSR City']
     staff_list = [
@@ -80,7 +79,6 @@ def get_initial_state():
 STATE = get_initial_state()
 STATIONS_LIST = list(STATE["stations"].keys())
 
-# --- Admin Endpoints (unchanged) ---
 @app.route('/admin/status', methods=['GET'])
 def get_admin_status():
     for station_name in STATE['stations']: STATE['stations'][station_name]['wheelchairs_present'] = sum(1 for w in STATE['wheelchairs'] if w['station'] == station_name)
@@ -99,7 +97,6 @@ def update_settings():
             if station_name in STATE['stations']: STATE['stations'][station_name]['capacity'] = int(value)
     return jsonify({"status": "success", "settings": STATE['settings']})
 
-# --- Passenger Endpoints ---
 @app.route('/check_station', methods=['POST'])
 def check_station():
     station_name = request.json.get('destination_station')
@@ -132,7 +129,8 @@ def request_travel():
                     return jsonify({"decision": "REALLOCATE", "original_destination": destination, "allotted_station": neighbor})
     return jsonify({"decision": "PROCEED", "allotted_station": destination})
 
-# MODIFIED: Logic is now robust and checks for both wheelchair and staff at the same station.
+
+# reallocation logic
 @app.route('/request_wheelchair', methods=['POST'])
 def request_wheelchair():
     station = request.json.get('station')
@@ -151,7 +149,6 @@ def request_wheelchair():
     if not available_staff:
         return jsonify({"error": f"No staff available to assist with a wheelchair at {station}."}), 404
         
-    # Step 3: Allot both if found
     available_wheelchair['isAvailable'] = False
     available_wheelchair['staffId'] = available_staff['id']
     available_staff['isAssigned'] = True

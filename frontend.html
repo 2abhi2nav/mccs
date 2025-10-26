@@ -131,7 +131,6 @@
             } else { navigateTo('page1'); }
         }
 
-        // ADDED: The missing function to handle 'Yes' for wheelchair
         function handleWheelchairRequest(shouldProceedToBuses) {
             fetch('http://127.0.0.1:5000/request_wheelchair', {
                 method: 'POST',
@@ -156,7 +155,6 @@
             .catch(error => console.error('Error requesting wheelchair:', error));
         }
         
-        // ADDED: The missing function to handle 'No' for wheelchair
         function handleNoWheelchair(shouldProceedToBuses) {
             if (apiResponseData) apiResponseData.needsWheelchair = false;
             if (shouldProceedToBuses) {
